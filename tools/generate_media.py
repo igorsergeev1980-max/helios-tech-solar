@@ -92,10 +92,8 @@ def gen_video(src_name, prompt, model, api_key, aspect="16:9", resolution="720p"
         b64 = base64.b64encode(f.read()).decode("ascii")
     mime = mimetypes.guess_type(src)[0] or "image/jpeg"
     payload = {
-        "instances": [{"prompt": prompt, "image": {"inlineData": {"mimeType": mime, "data": b64}}}],
-        "parameters": {"aspectRatio": aspect, "resolution": resolution,
-                       "durationSeconds": duration, "personGeneration": "allow_adult",
-                       "numberOfVideos": 1},
+        "instances": [{"prompt": prompt, "image": {"mimeType": mime, "bytesBase64Encoded": b64}}],
+        "parameters": {"aspectRatio": aspect, "sampleCount": 1},
     }
     op = _req("%s/models/%s:predictLongRunning" % (BASE_URL, model), api_key, payload)
     name = op.get("name")
