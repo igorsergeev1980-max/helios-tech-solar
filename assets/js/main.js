@@ -149,3 +149,48 @@
     el.textContent = new Date().getFullYear();
   });
 })();
+
+/* --- CMS: підстановка контактів із content/settings.json (керується з /admin) --- */
+(function () {
+  var O = {
+    p1: '066 510 20 22', p1l: '+380665102022',
+    p2: '099 894 64 65', p2l: '+380998946465',
+    p3: '068 241 92 63', p3l: '+380682419263',
+    m: '380665102022', addr: 'Полтава та Полтавська область'
+  };
+  fetch('/content/settings.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (c) {
+      if (!c) return;
+      // 1) текстові заміни (display-номери та регіон)
+      var pairs = [];
+      if (c.phone1 && c.phone1 !== O.p1) pairs.push([O.p1, c.phone1]);
+      if (c.phone2 && c.phone2 !== O.p2) pairs.push([O.p2, c.phone2]);
+      if (c.phone3 && c.phone3 !== O.p3) pairs.push([O.p3, c.phone3]);
+      if (c.address && c.address !== O.addr) pairs.push([O.addr, c.address]);
+      if (pairs.length) {
+        var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+        var nodes = [], n;
+        while ((n = w.nextNode())) nodes.push(n);
+        nodes.forEach(function (node) {
+          var t = node.nodeValue, before = t;
+          pairs.forEach(function (p) { if (t.indexOf(p[0]) > -1) t = t.split(p[0]).join(p[1]); });
+          if (t !== before) node.nodeValue = t;
+        });
+      }
+      // 2) посилання: tel: та месенджери
+      document.querySelectorAll('a[href]').forEach(function (a) {
+        var h = a.getAttribute('href');
+        if (c.phone1_link) h = h.replace('tel:' + O.p1l, 'tel:' + c.phone1_link);
+        if (c.phone2_link) h = h.replace('tel:' + O.p2l, 'tel:' + c.phone2_link);
+        if (c.phone3_link) h = h.replace('tel:' + O.p3l, 'tel:' + c.phone3_link);
+        if (c.messenger && c.messenger !== O.m) {
+          h = h.replace('%2B' + O.m, '%2B' + c.messenger)   // Viber
+               .replace('t.me/+' + O.m, 't.me/+' + c.messenger) // Telegram
+               .replace('wa.me/' + O.m, 'wa.me/' + c.messenger); // WhatsApp
+        }
+        a.setAttribute('href', h);
+      });
+    })
+    .catch(function () {});
+})();

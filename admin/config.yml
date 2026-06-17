@@ -1,0 +1,31 @@
+backend:
+  name: git-gateway
+  branch: main
+
+locale: "uk"
+site_url: https://effortless-mandazi-d8858c.netlify.app
+display_url: https://effortless-mandazi-d8858c.netlify.app
+media_folder: "assets/img/uploads"
+public_folder: "/assets/img/uploads"
+
+collections:
+  - name: "settings"
+    label: "Налаштування сайту"
+    delete: false
+    editor:
+      preview: false
+    files:
+      - name: "contacts"
+        label: "Контакти й телефони"
+        file: "content/settings.json"
+        description: "Тут міняєте телефони, месенджери та регіон. Після змін натисніть «Publish»."
+        fields:
+          - { name: phone1, label: "Телефон 1 (як показується на сайті)", widget: string, hint: "Напр.: 066 510 20 22" }
+          - { name: phone1_link, label: "Телефон 1 — для дзвінка", widget: string, hint: "У форматі +380…, напр.: +380665102022" }
+          - { name: phone2, label: "Телефон 2 (показується)", widget: string }
+          - { name: phone2_link, label: "Телефон 2 — для дзвінка", widget: string, hint: "+380…" }
+          - { name: phone3, label: "Телефон 3 (тех. питання, показується)", widget: string }
+          - { name: phone3_link, label: "Телефон 3 — для дзвінка", widget: string, hint: "+380…" }
+          - { name: messenger, label: "Номер для Viber / Telegram / WhatsApp", widget: string, hint: "Лише цифри з кодом країни, напр.: 380665102022", required: false }
+          - { name: email, label: "Email (необов'язково)", widget: string, required: false }
+          - { name: address, label: "Регіон / зона обслуговування", widget: string, hint: "Напр.: Полтава та Полтавська область" }
